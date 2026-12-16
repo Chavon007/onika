@@ -9,7 +9,7 @@ import { FaLongArrowAltRight, FaLongArrowAltDown } from "react-icons/fa";
 import Image from "next/image";
 import Footer from "@/component/footer";
 import { serviceCard } from "@/constants/serviceCategories";
-
+import Link from "next/link";
 const bRating = [
   { title: "Verified Artisans", num: "500+" },
   { title: "Jobs Completed", num: "10000+" },
@@ -72,6 +72,7 @@ function LandingPage() {
 
         {/* Banner (always dark, so it uses fixed white text) */}
         <section
+          id="home"
           className="relative flex min-h-[600px] items-center bg-cover bg-center sm:min-h-[650px] lg:min-h-screen"
           style={{ backgroundImage: `url(${banner.src})` }}
         >
@@ -136,7 +137,10 @@ function LandingPage() {
         </section>
 
         {/* Service Categories */}
-        <section className="flex h-auto flex-col justify-center bg-background py-10 transition-colors duration-300 lg:min-h-[70vh]">
+        <section
+          id="service"
+          className="flex h-auto flex-col justify-center bg-background py-10 transition-colors duration-300 lg:min-h-[70vh]"
+        >
           <div className="mx-auto flex w-[90%] max-w-6xl flex-col gap-8">
             <div>
               <h2 className="font-heading text-2xl font-bold text-muted sm:text-3xl">
@@ -171,7 +175,10 @@ function LandingPage() {
         </section>
 
         {/* How It Works */}
-        <section className="flex flex-col justify-center bg-[#f0efe9] py-10 transition-colors duration-300 dark:bg-secondary lg:min-h-[65vh]">
+        <section
+          id="work"
+          className="flex flex-col justify-center bg-[#f0efe9] py-10 transition-colors duration-300 dark:bg-secondary lg:min-h-[65vh]"
+        >
           <div className="mx-auto flex w-[90%] max-w-6xl flex-col gap-10">
             <div className="mx-auto max-w-xl text-center">
               <h2 className="pt-3 font-heading text-2xl font-bold text-muted sm:text-3xl">
@@ -221,7 +228,10 @@ function LandingPage() {
         </section>
 
         {/* Testimonials (always dark, so it uses fixed white text) */}
-        <section className="flex h-auto flex-col justify-center bg-main py-10 transition-colors duration-300 lg:min-h-[70vh]">
+        <section
+          id="testimonial"
+          className="flex h-auto flex-col justify-center bg-main py-10 transition-colors duration-300 lg:min-h-[70vh]"
+        >
           <div className="mx-auto flex w-[90%] max-w-6xl flex-col gap-8">
             <div className="mx-auto max-w-xl text-center">
               <h2 className="font-heading text-2xl font-bold text-white sm:text-3xl">
@@ -271,7 +281,10 @@ function LandingPage() {
         </section>
 
         {/* Join Onika */}
-        <section className="flex w-full items-center bg-[#f0efe9] py-16 transition-colors duration-300 dark:bg-secondary">
+        <section
+          id="join"
+          className="flex w-full items-center bg-[#f0efe9] py-16 transition-colors duration-300 dark:bg-secondary"
+        >
           <div className="mx-auto flex w-[90%] max-w-6xl flex-col gap-8 rounded-4xl bg-background px-6 py-10 transition-colors duration-300 sm:px-10 lg:flex-row lg:items-center lg:justify-between">
             <div className="flex w-full flex-col gap-3 lg:w-1/2">
               <h3 className="font-heading text-2xl font-extrabold text-text/90 sm:text-3xl sm:leading-9 sm:tracking-wide">
@@ -280,25 +293,24 @@ function LandingPage() {
 
               <p className="w-full max-w-md font-sans text-xs font-bold tracking-wide text-muted sm:text-sm">
                 Join thousands of verified Nigerian artisans earning weekly on
-                Onika. Free to join. NIN required. Payouts to any Nigerian
-                bank.
+                Onika. Free to join. NIN required. Payouts to any Nigerian bank.
               </p>
             </div>
 
             <div className="flex w-full flex-col items-center gap-4 sm:flex-row lg:w-auto">
-              <button
-                type="button"
+              <Link
+                href="/signup"
                 className="w-full cursor-pointer rounded-4xl bg-amber-200 px-6 py-3 font-sans text-xs font-bold text-black/50 hover:bg-amber-300 dark:bg-primary/20 dark:text-primary dark:hover:bg-primary/30 sm:w-auto"
               >
                 Become an artisan
-              </button>
+              </Link>
 
-              <button
-                type="button"
+              <Link
+                href="browse-artisan"
                 className="w-full cursor-pointer rounded-4xl border border-muted bg-transparent px-6 py-3 font-sans text-xs font-bold text-text/70 hover:bg-amber-200 hover:text-black/70 dark:border-border dark:hover:bg-primary/20 dark:hover:text-primary sm:w-auto"
               >
                 Find an artisan
-              </button>
+              </Link>
             </div>
           </div>
         </section>

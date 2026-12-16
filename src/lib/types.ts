@@ -66,6 +66,7 @@ export interface jobDetails {
     | "disputed"
     | "cancelled";
   images?: string[];
+  video?: string | null;
   previousStatus?:
     | "pending"
     | "accepted"

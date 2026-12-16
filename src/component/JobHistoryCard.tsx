@@ -9,19 +9,28 @@ const historyHead = [
   { title: "Status" },
 ];
 
+const statusOptions = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "accepted", label: "Accepted" },
+  { value: "in_progress", label: "In progress" },
+  { value: "awaiting_confirmation", label: "Awaiting confirmation" },
+  { value: "completed", label: "Completed" },
+  { value: "rejected", label: "Rejected" },
+  { value: "cancelled", label: "Cancelled" },
+  { value: "disputed", label: "Disputed" },
+];
+
 const statusStyles: Record<string, string> = {
   completed:
     "bg-green-100 text-green-700 dark:bg-green-950/50 dark:text-green-400",
-  cancelled:
-    "bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400",
-  rejected:
-    "bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400",
+  cancelled: "bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400",
+  rejected: "bg-red-100 text-red-600 dark:bg-red-950/50 dark:text-red-400",
   inprogress:
     "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400",
   awaitingconfirmation:
     "bg-amber-100 text-amber-700 dark:bg-amber-950/50 dark:text-amber-400",
-  accepted:
-    "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400",
+  accepted: "bg-blue-100 text-blue-700 dark:bg-blue-950/50 dark:text-blue-400",
 };
 
 function JobHistory({
@@ -29,14 +38,36 @@ function JobHistory({
   page,
   totalPages,
   onPageChange,
+  status,
+  onStatusChange,
 }: {
   jobs: jobDetails[];
   page: number;
   totalPages: number;
   onPageChange: (page: number) => void;
+  status: string;
+  onStatusChange: (status: string) => void;
 }) {
   return (
     <div className="flex flex-col gap-3">
+      {/* filter */}
+      <div className="flex items-center gap-3">
+        <label htmlFor="status-filter" className="font-sans text-sm text-muted">
+          Filter by status:
+        </label>
+        <select
+          id="status-filter"
+          value={status}
+          onChange={(e) => onStatusChange(e.target.value)}
+          className="rounded-lg border border-border bg-background px-3 py-1.5 font-sans text-sm text-text focus:outline-none"
+        >
+          {statusOptions.map((o) => (
+            <option key={o.value} value={o.value}>
+              {o.label}
+            </option>
+          ))}
+        </select>
+      </div>
       <div className="overflow-x-auto rounded-2xl border border-border bg-background font-sans transition-colors duration-300">
         <table className="w-full min-w-160 border-collapse text-left">
           <thead>
@@ -53,6 +84,16 @@ function JobHistory({
           </thead>
 
           <tbody>
+            {jobs.length === 0 && (
+              <tr>
+                <td
+                  colSpan={5}
+                  className="px-5 py-10 text-center text-sm text-muted"
+                >
+                  No jobs with this status.
+                </td>
+              </tr>
+            )}
             {jobs.map((j) => (
               <tr
                 key={j._id}

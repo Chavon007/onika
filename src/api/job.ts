@@ -61,6 +61,10 @@ const postJobs = async (data: postJobDTO) => {
   const imagesUrl = await Promise.all(
     data.images.map((file) => uploadToCloudinary(file, "job-image")),
   );
+  const videoUrl = data.video
+    ? await uploadToCloudinary(data.video, "job-video")
+    : undefined;
+
   return apiClient.post("/post-job", {
     category: data.category,
     city: data.city,
@@ -70,6 +74,7 @@ const postJobs = async (data: postJobDTO) => {
     price: toKobo(data.price),
     priority: data.priority,
     images: imagesUrl,
+    video: videoUrl,
     landmark: data.landmark,
     address: data.address,
   });
@@ -79,6 +84,9 @@ const privateBooking = async (data: PrivetJobBookingDTO) => {
   const imagesUrl = await Promise.all(
     data.images.map((file) => uploadToCloudinary(file, "job-image")),
   );
+  const videoUrl = data.video
+    ? await uploadToCloudinary(data.video, "job-video")
+    : undefined;
 
   return apiClient.post("/private-job", {
     artisanId: data.artisanId,
@@ -87,9 +95,9 @@ const privateBooking = async (data: PrivetJobBookingDTO) => {
     price: toKobo(data.price),
     date: data.date,
     images: imagesUrl,
+    video: videoUrl,
   });
 };
-
 const findJobsForArtisan = async () => {
   const response = await apiClient.get("/jobs/pending");
   return response.data;
@@ -183,10 +191,14 @@ const customerTotalSpent = async () => {
   const response = await apiClient.get("/jobs/total-spent");
   return response.data;
 };
-export const customerJobHistory = async (page = 1, limit = 6) => {
+export const customerJobHistory = async (
+  page = 1,
+  limit = 6,
+  status = "all",
+) => {
   const response = await apiClient.get<unknown, PaginatedResponse<jobDetails>>(
     "/jobs/history",
-    { params: { page, limit } },
+    { params: { page, limit, ...(status !== "all" && { status }) } },
   );
   return { jobs: response.data, pagination: response.pagination };
 };
@@ -233,10 +245,10 @@ export const useCustomerActiveJob = () => {
   });
 };
 
-export const useCustomerJobHistory = (page: number) => {
+export const useCustomerJobHistory = (page: number, status: string = "all") => {
   return useQuery({
-    queryKey: ["customer-job-history", page],
-    queryFn: () => customerJobHistory(page),
+    queryKey: ["customer-job-history", page, status],
+    queryFn: () => customerJobHistory(page, 6, status),
     placeholderData: keepPreviousData,
   });
 };
