@@ -6,7 +6,7 @@ export const postJobSchema = z.object({
     .min(1, "Category you need must be more than 1 character"),
   description: z
     .string()
-    .min(1, "Describe the job with enough information")
+    .min(10, "Please describe the job in at least 10 characters")
     .max(600, "Too long"),
   priority: z.enum(["ASAP", "Today", "This week", "Flexible"]),
   images: z
@@ -26,12 +26,17 @@ export const privateJobBookingSchema = z.object({
   artisanId: z.string().min(1, "Artisan is required"),
   description: z
     .string()
-    .min(3, "Describe the job with enough information")
+    .min(10, "Please describe the job in at least 10 characters")
     .max(600, "Too long"),
   date: z
     .string()
     .min(1, "Please pick a date")
-    .refine((v) => new Date(v) > new Date(), "Date must be in the future"),
+    .refine((v) => {
+      const picked = new Date(`${v}T00:00:00`);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      return picked >= today;
+    }, "Date can't be in the past"),
   address: z.string().min(3, "Adress must be at least 3 characters long"),
   images: z
     .array(imageFileSchema)

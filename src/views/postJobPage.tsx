@@ -294,7 +294,6 @@ function PostJobForm() {
                           accept={VIDEO_TYPES.join(",")}
                           maxSizeMB={MAX_VIDEO_MB}
                           value={field.value ?? null}
-                       
                           onChange={(f) =>
                             field.onChange((f as File | null) ?? undefined)
                           }
@@ -368,6 +367,10 @@ function PostJobForm() {
                       <InputField
                         placeholder="10,000"
                         type="number"
+                        onKeyDown={(e) => {
+                          if (["-", "+", "e", "E", "."].includes(e.key))
+                            e.preventDefault();
+                        }}
                         registration={methods.register("price", {
                           valueAsNumber: true,
                         })}

@@ -5,7 +5,7 @@ export const MAX_VIDEO_MB = 50;
 export const IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
 export const VIDEO_TYPES = ["video/mp4", "video/quicktime", "video/webm"];
 
-const mb = (n: number) => n * 1024 * 1014;
+const mb = (n: number) => n * 1024 * 1024;
 
 export const imageFileSchema = z
   .instanceof(File)
