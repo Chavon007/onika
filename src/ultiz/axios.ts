@@ -60,7 +60,7 @@ apiClient.interceptors.response.use(
       const data = error.response.data as ApiErrorBody | undefined;
 
       // Attempt silent refresh on 401, but only once per request,
-      // and never for the refresh endpoint itself (avoid infinite loop)
+      // and never for the refresh/login endpoints (avoid infinite loop)
       if (
         status === 401 &&
         originalRequest &&
@@ -80,11 +80,20 @@ apiClient.interceptors.response.use(
           } catch (refreshError) {
             isRefreshing = false;
             onRefreshFailed(refreshError);
+
+            // read this BEFORE logout(), which clears it
+            // (change `user` to whatever your store holds when logged in)
+            const hadSession = !!useAuthStore.getState().user;
             useAuthStore.getState().logout();
-            toast.error("Session expired. Please log in again.");
-            setTimeout(() => {
-              window.location.href = "/login";
-            }, 1500);
+
+            if (window.location.pathname !== "/login") {
+              const next = encodeURIComponent(
+                window.location.pathname + window.location.search,
+              );
+              window.location.href = hadSession
+                ? `/login?reason=expired&next=${next}`
+                : `/login?reason=login-required&next=${next}`;
+            }
             return Promise.reject(refreshError);
           }
         }

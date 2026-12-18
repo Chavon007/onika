@@ -11,12 +11,11 @@ import { CiMenuBurger } from "react-icons/ci";
 import { IoCloseOutline } from "react-icons/io5";
 
 const landingNav = [
-  { title: "Home", href: "#" },
-  { title: "Services", href: "#" },
-  { title: "How it works", href: "#" },
-  { title: "Top artisans", href: "#" },
-  { title: "Testimonies", href: "#" },
-  { title: "Join us", href: "#" },
+  { title: "Home", href: "#home" },
+  { title: "Services", href: "#service" },
+  { title: "How it works", href: "#work" },
+  { title: "Testimonies", href: "#testimonial" },
+  { title: "Join us", href: "#join" },
 ];
 
 const customerNav = [
@@ -100,12 +99,20 @@ function Header() {
             </nav>
 
             {!isAuthenticated ? (
-              <Link
-                href="/login"
-                className="w-full rounded-xl bg-primary p-2 text-center font-sans text-xs font-bold text-white transition-colors hover:bg-primary/80 md:w-30 md:text-sm"
-              >
-                Get Started
-              </Link>
+              <div className="w-[200px] flex justify-between items-center">
+                <Link
+                  href="/login"
+                  className="font-sans text-sm font-bold text-text/70 transition-colors hover:text-primary"
+                >
+                  Login
+                </Link>
+                <Link
+                  href="/signup"
+                  className="w-full rounded-xl bg-primary p-2 text-center font-sans text-xs font-bold text-white transition-colors hover:bg-primary/80 md:w-30 md:text-sm"
+                >
+                  Get Started
+                </Link>
+              </div>
             ) : (
               <div className="flex items-center gap-3">
                 <Link href="/profile" className="text-right">

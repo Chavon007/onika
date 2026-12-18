@@ -1,9 +1,14 @@
-
 "use client";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import usePostJobMutation from "@/api/job";
 import { postJobDTO, postJobSchema } from "@/schema/postJobSchema";
+import {
+  IMAGE_TYPES,
+  VIDEO_TYPES,
+  MAX_IMAGE_MB,
+  MAX_VIDEO_MB,
+} from "@/schema/mediaRules";
 import TextArea from "../component/TextArea";
 import Steppers from "@/component/stepper";
 import ReviewRow from "../component/reviewRow";
@@ -22,7 +27,7 @@ import { useStepStorage } from "@/provider/useStepStorage";
 
 const stepFields: Record<number, (keyof postJobDTO)[]> = {
   1: ["category"],
-  2: ["description", "priority", "images"],
+  2: ["description", "priority", "images", "video"],
   3: ["city", "state", "landmark", "address", "lga", "price"],
   4: [],
 };
@@ -30,30 +35,14 @@ const stepFields: Record<number, (keyof postJobDTO)[]> = {
 const totalSteps = 4;
 
 const when = [
-  {
-    title: "ASAP",
-    desc: "As soon as possible",
-    color: "#f50000",
-  },
-  {
-    title: "Today",
-    desc: "Within 24 hours",
-    color: "#ffff02",
-  },
-  {
-    title: "This week",
-    desc: "2 - 7 days",
-    color: "#00c1233d",
-  },
-  {
-    title: "Flexible",
-    desc: "I'm not in a rush",
-    color: "#dfdfdf",
-  },
+  { title: "ASAP", desc: "As soon as possible", color: "#f50000" },
+  { title: "Today", desc: "Within 24 hours", color: "#ffff02" },
+  { title: "This week", desc: "2 - 7 days", color: "#00c1233d" },
+  { title: "Flexible", desc: "I'm not in a rush", color: "#dfdfdf" },
 ];
 
 const reviewFieldLabels: {
-  key: Exclude<keyof postJobDTO, "images">;
+  key: Exclude<keyof postJobDTO, "images" | "video">;
   label: string;
 }[] = [
   { key: "category", label: "Service" },
@@ -66,6 +55,34 @@ const reviewFieldLabels: {
   { key: "lga", label: "LGA" },
   { key: "price", label: "Budget" },
 ];
+
+// Shows an image or video preview and releases the object URL when done
+function ReviewMedia({ file }: { file: File }) {
+  const [url, setUrl] = useState<string | null>(null);
+
+  useEffect(() => {
+    const objectUrl = URL.createObjectURL(file);
+    setUrl(objectUrl);
+    return () => URL.revokeObjectURL(objectUrl);
+  }, [file]);
+
+  if (!url) return null;
+
+  return file.type.startsWith("video/") ? (
+    <video
+      src={url}
+      controls
+      className="h-32 rounded-lg border border-border"
+    />
+  ) : (
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      src={url}
+      alt={file.name}
+      className="h-20 w-20 rounded-lg border border-border object-cover"
+    />
+  );
+}
 
 function PostJobForm() {
   const router = useRouter();
@@ -95,7 +112,6 @@ function PostJobForm() {
           <span className="text-2xl text-text/80">
             <IoIosArrowRoundBack />
           </span>
-
           <span className="font-heading text-sm font-medium text-text/80">
             Back to Dashboard
           </span>
@@ -106,10 +122,9 @@ function PostJobForm() {
           <h3 className="font-heading text-3xl font-bold tracking-wider text-muted">
             Post a Job
           </h3>
-
           <p className="font-sans text-sm font-medium tracking-wider text-muted">
-            Tell us what you need — we'll match you with verified artisans in
-            minutes.
+            Tell us what you need — we&apos;ll match you with verified artisans
+            in minutes.
           </p>
         </section>
 
@@ -153,6 +168,7 @@ function PostJobForm() {
             };
 
             const values = methods.getValues();
+            const video = methods.getValues("video");
 
             return (
               <div
@@ -230,11 +246,9 @@ function PostJobForm() {
                                     className="inline-block h-5 w-5 rounded-full"
                                     style={{ backgroundColor: w.color }}
                                   />
-
                                   <h4 className="mt-2 font-heading text-xs font-bold text-text">
                                     {w.title}
                                   </h4>
-
                                   <p className="font-sans text-xs font-light text-muted">
                                     {w.desc}
                                   </p>
@@ -258,11 +272,32 @@ function PostJobForm() {
                       render={({ field }) => (
                         <FileDropZone
                           label="Upload photos of the job"
-                          value={field.value}
+                          hint={`3 to 6 images, up to ${MAX_IMAGE_MB}MB each`}
+                          multiple
                           maxFiles={6}
-                          multiple={true}
+                          accept={IMAGE_TYPES.join(",")}
+                          maxSizeMB={MAX_IMAGE_MB}
+                          value={field.value ?? []}
                           onChange={field.onChange}
                           error={errors.images?.message as string}
+                        />
+                      )}
+                    />
+
+                    <Controller
+                      name="video"
+                      control={control}
+                      render={({ field }) => (
+                        <FileDropZone
+                          label="Upload a video (optional)"
+                          hint={`One video, up to ${MAX_VIDEO_MB}MB`}
+                          accept={VIDEO_TYPES.join(",")}
+                          maxSizeMB={MAX_VIDEO_MB}
+                          value={field.value ?? null}
+                          onChange={(f) =>
+                            field.onChange((f as File | null) ?? undefined)
+                          }
+                          error={errors.video?.message as string}
                         />
                       )}
                     />
@@ -332,6 +367,10 @@ function PostJobForm() {
                       <InputField
                         placeholder="10,000"
                         type="number"
+                        onKeyDown={(e) => {
+                          if (["-", "+", "e", "E", "."].includes(e.key))
+                            e.preventDefault();
+                        }}
                         registration={methods.register("price", {
                           valueAsNumber: true,
                         })}
@@ -364,7 +403,7 @@ function PostJobForm() {
                         ))}
                       </div>
 
-                      {/* Images shown separately as thumbnails */}
+                      {/* Images */}
                       <div className="flex flex-col gap-3 p-3">
                         <span className="font-sans text-base font-bold text-muted">
                           Images of job
@@ -372,15 +411,23 @@ function PostJobForm() {
 
                         <div className="flex flex-wrap gap-3">
                           {methods.getValues("images")?.map((file, i) => (
-                            <img
-                              key={i}
-                              src={URL.createObjectURL(file)}
-                              alt={`upload-${i}`}
-                              className="h-20 w-20 rounded-lg border border-border object-cover"
+                            <ReviewMedia
+                              key={`${file.name}-${file.lastModified}-${i}`}
+                              file={file}
                             />
                           ))}
                         </div>
                       </div>
+
+                      {/* Video (only if one was added) */}
+                      {video && (
+                        <div className="flex flex-col gap-3 p-3 pt-0">
+                          <span className="font-sans text-base font-bold text-muted">
+                            Video of job
+                          </span>
+                          <ReviewMedia file={video} />
+                        </div>
+                      )}
                     </div>
 
                     {/* Escrow notice */}
@@ -425,7 +472,6 @@ function PostJobForm() {
                         className="w-[140px]"
                         key="next-btn"
                         type="button"
-                        isLoading={isPending}
                         onClick={goNext}
                       >
                         Next
@@ -435,7 +481,7 @@ function PostJobForm() {
                         type="submit"
                         key="submit-btn"
                         isLoading={isPending}
-                        loadingText="Submitting...."
+                        loadingText="Uploading, please wait..."
                       >
                         Post Job
                       </Button>
@@ -460,8 +506,8 @@ function PostJobForm() {
               </h4>
 
               <p className="max-w-md font-sans text-base text-muted">
-                We're matching you with verified artisans nearby. You'll
-                receive proposals within minutes.
+                We&apos;re matching you with verified artisans nearby.
+                You&apos;ll receive proposals within minutes.
               </p>
 
               <small className="font-sans text-sm text-muted/60">

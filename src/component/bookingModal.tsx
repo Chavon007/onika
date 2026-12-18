@@ -5,11 +5,11 @@ import { InputField } from "@/component/inputField";
 import FileDropZone from "@/component/fileDropzone";
 import TextArea from "@/component/TextArea";
 import Button from "@/component/button";
+import { usePrivateJobBooking } from "@/api/job";
 import {
   PrivetJobBookingDTO,
   privateJobBookingSchema,
 } from "@/schema/postJobSchema";
-
 // The form doesn't collect artisanId; the page adds it on submit
 export const bookingFormSchema = privateJobBookingSchema.omit({
   artisanId: true,
@@ -17,16 +17,33 @@ export const bookingFormSchema = privateJobBookingSchema.omit({
 export type BookingFormData = Omit<PrivetJobBookingDTO, "artisanId">;
 
 interface BookingModalProps {
+  artisanId: string;
+
   onClose: () => void;
-  onSubmit: (data: BookingFormData) => void;
-  isPending: boolean;
 }
 
-function BookingModal({ onClose, onSubmit, isPending }: BookingModalProps) {
+function BookingModal({ onClose, artisanId }: BookingModalProps) {
+  const { mutate, isPending } = usePrivateJobBooking();
+
+  const handleSubmit = (data: BookingFormData) => {
+    mutate(
+      {
+        ...data,
+        artisanId,
+      },
+      {
+        onSuccess: () => onClose(),
+      },
+    );
+  };
+
+  const handleClose = () => {
+    if (!isPending) onClose();
+  };
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4"
-      onClick={onClose}
+      onClick={handleClose}
     >
       <div
         className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-white p-6"
@@ -39,7 +56,7 @@ function BookingModal({ onClose, onSubmit, isPending }: BookingModalProps) {
           Fill in the details below and we&apos;ll confirm your booking shortly
         </p>
 
-        <Form onSubmit={onSubmit} schema={bookingFormSchema}>
+        <Form onSubmit={handleSubmit} schema={bookingFormSchema}>
           {(methods) => {
             const {
               control,
@@ -51,6 +68,7 @@ function BookingModal({ onClose, onSubmit, isPending }: BookingModalProps) {
                 <InputField
                   label="Service Date"
                   type="date"
+                  min={new Date().toISOString().split("T")[0]}
                   registration={methods.register("date")}
                   error={errors.date}
                 />
@@ -73,6 +91,10 @@ function BookingModal({ onClose, onSubmit, isPending }: BookingModalProps) {
                   label="Price"
                   placeholder="10,000"
                   type="number"
+                  onKeyDown={(e) => {
+                    if (["-", "+", "e", "E", "."].includes(e.key))
+                      e.preventDefault();
+                  }}
                   registration={methods.register("price", {
                     valueAsNumber: true,
                   })}
@@ -84,11 +106,19 @@ function BookingModal({ onClose, onSubmit, isPending }: BookingModalProps) {
                   render={({ field }) => (
                     <FileDropZone
                       label="Upload photos of the job"
+                      hint="JPG, PNG or WebP, up to 5MB each. Minimum 3 photos."
                       value={field.value}
                       maxFiles={6}
                       multiple={true}
                       onChange={field.onChange}
-                      error={errors.images?.message as string}
+                      accept="image/jpeg,image/png,image/webp"
+                      maxSizeMB={5}
+                      error={
+                        (errors.images?.message as string) ??
+                        (Array.isArray(errors.images)
+                          ? errors.images.find(Boolean)?.message
+                          : undefined)
+                      }
                     />
                   )}
                 />
@@ -97,7 +127,7 @@ function BookingModal({ onClose, onSubmit, isPending }: BookingModalProps) {
                   <Button
                     className="border border-border bg-white text-muted hover:bg-secondary"
                     type="button"
-                    onClick={onClose}
+                    onClick={handleClose}
                   >
                     Cancel
                   </Button>

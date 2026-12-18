@@ -4,9 +4,15 @@ import JobHistory from "@/component/JobHistoryCard";
 
 function JobHistoryPage() {
   const [page, setPage] = useState(1);
-  const { data, isLoading, isError } = useCustomerJobHistory(page);
+  const [status, setStatus] = useState("all");
+  const { data, isLoading, isError } = useCustomerJobHistory(page, status);
 
-  if (isLoading)
+  const handleStatusChange = (value: string) => {
+    setStatus(value);
+    setPage(1); 
+  };
+
+  if (isLoading && !data)
     return (
       <div className="flex min-h-[60vh] items-center justify-center">
         <div className="flex flex-col items-center gap-3">
@@ -29,23 +35,25 @@ function JobHistoryPage() {
   const totalPages = data?.pagination?.totalPages ?? 1;
   const total = data?.pagination?.total ?? 0;
 
+  // only show the big "no history" message when no filter is applied
+  if (total === 0 && status === "all")
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center">
+        <p className="rounded-xl border border-border bg-white px-8 py-5 font-heading text-sm font-medium text-muted shadow-sm">
+          You have no job history yet!
+        </p>
+      </div>
+    );
+
   return (
-    <div>
-      {total > 0 ? (
-        <JobHistory
-          jobs={jobs}
-          page={page}
-          totalPages={totalPages}
-          onPageChange={setPage}
-        />
-      ) : (
-        <div className="flex min-h-[60vh] items-center justify-center">
-          <p className="rounded-xl border border-border bg-white px-8 py-5 font-heading text-sm font-medium text-muted shadow-sm">
-            You have no job history yet!
-          </p>
-        </div>
-      )}
-    </div>
+    <JobHistory
+      jobs={jobs}
+      page={page}
+      totalPages={totalPages}
+      onPageChange={setPage}
+      status={status}
+      onStatusChange={handleStatusChange}
+    />
   );
 }
 

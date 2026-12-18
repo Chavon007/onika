@@ -11,7 +11,8 @@ import { useState } from "react";
 import Link from "next/link";
 import logo from "../../public/logo1.png";
 import Button from "@/component/button";
-
+import { IoIosArrowRoundBack } from "react-icons/io";
+import PasswordChecklist from "@/component/passwordChecklist";
 const features = [
   {
     title: "Escrow-Protected Payments",
@@ -101,6 +102,15 @@ function SignupPage() {
         {/* RIGHT FORM */}
         <div className="w-full md:w-1/2 bg-background flex items-center justify-center p-4 overflow-y-auto">
           <div className="w-full max-w-md">
+            {/* Back Link */}
+            <Link
+              href="/"
+              className="flex items-center gap-1 mb-3 font-sans text-sm font-medium text-text hover:text-accent transition-colors"
+            >
+              <IoIosArrowRoundBack className="text-2xl" />
+              Back
+            </Link>
+
             {/* Header */}
             <div className="flex flex-col py-5">
               <h3 className="text-4xl text-muted font-heading font-bold">
@@ -221,7 +231,7 @@ function SignupPage() {
                       registration={methods.register("password")}
                       error={methods.formState.errors.password}
                     />
-
+                    <PasswordChecklist password={methods.watch("password")} />
                     <InputField
                       label="Confirm Password"
                       type="password"

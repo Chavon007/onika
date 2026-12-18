@@ -42,8 +42,6 @@ function WithdrawalForm({ onClose }: WithdrawalFormProps) {
   };
 
   return (
-    // The whole card scrolls if it is taller than 90% of the screen,
-    // and the action buttons stay pinned to the bottom (sticky).
     <div
       onClick={(e) => e.stopPropagation()}
       className="relative mx-auto flex max-h-[90vh] w-full max-w-md flex-col overflow-y-auto rounded-2xl border border-border bg-background shadow-2xl shadow-main/5"
@@ -100,7 +98,6 @@ function WithdrawalForm({ onClose }: WithdrawalFormProps) {
           const amount = methods.watch("amount") || 0;
           const selectedBankId = methods.watch("bankAccountId") || "";
 
-          // The form works in naira, but the API and formatNaira work in kobo.
           const amountToReceive = Math.max(amount - chargeFee, 0);
           const exceedsBalance = amount * 100 > balance;
 

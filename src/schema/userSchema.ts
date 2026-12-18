@@ -1,11 +1,19 @@
 import { z } from "zod";
+import { passwordRules } from "./passwordRules";
 
+const passwordSchema = z
+  .string()
+  .min(1, "Password is required")
+  .refine(
+    (v) => passwordRules.every((rule) => rule.test(v)),
+    "Password does not meet all requirements",
+  );
 export const signUpSchema = z
   .object({
     fullName: z.string().min(1, "Full name is required"),
     email: z.string().email("Invalid email address"),
     phoneNumber: z.string().min(10, "Phone number can't be less than 10"),
-    password: z.string().min(8, "Password must be at least 8 characters"),
+    password: passwordSchema,
     confirmPassword: z.string(),
     state: z.string().min(1, "State is required"),
     lga: z.string().min(1, "Please put your Local Government area"),

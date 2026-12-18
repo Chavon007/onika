@@ -1,11 +1,10 @@
-
 "use client";
 
 import BrowseArtisan from "@/component/browseArtisansCard";
-import BookingModal, { BookingFormData } from "@/component/bookingModal";
+import BookingModal from "@/component/bookingModal";
 import { useFetchAllArtisan } from "@/api/artsianProfile";
 import { useState } from "react";
-import { usePrivateJobBooking } from "@/api/job";
+
 
 const topSkills = [
   "Hair & Beauty",
@@ -52,7 +51,7 @@ function FetchAllArtisanPage() {
     isLoading,
   } = useFetchAllArtisan(filterService ?? undefined);
 
-  const { mutate, isPending } = usePrivateJobBooking();
+ 
   const [selectedArtisan, setSelectedArtisan] = useState<string | null>(null);
 
   // Desktop
@@ -63,16 +62,7 @@ function FetchAllArtisanPage() {
   const mobileSkill = filterService ?? topSkills[0];
   const mobileMoreSkills = allSkills.filter((skill) => skill !== mobileSkill);
 
-  const handlePrivateBooking = (data: BookingFormData) => {
-    if (!selectedArtisan) return;
 
-    mutate(
-      { ...data, artisanId: selectedArtisan },
-      {
-        onSuccess: () => setSelectedArtisan(null),
-      },
-    );
-  };
 
   if (isLoading)
     return (
@@ -80,9 +70,7 @@ function FetchAllArtisanPage() {
         <div className="flex flex-col items-center gap-3">
           <div className="h-8 w-8 animate-spin rounded-full border-4 border-secondary border-t-main" />
 
-          <p className="font-sans text-sm font-medium text-muted">
-            Loading...
-          </p>
+          <p className="font-sans text-sm font-medium text-muted">Loading...</p>
         </div>
       </div>
     );
@@ -270,9 +258,8 @@ function FetchAllArtisanPage() {
         {/* Booking Modal */}
         {selectedArtisan && (
           <BookingModal
+            artisanId={selectedArtisan}
             onClose={() => setSelectedArtisan(null)}
-            onSubmit={handlePrivateBooking}
-            isPending={isPending}
           />
         )}
       </div>
