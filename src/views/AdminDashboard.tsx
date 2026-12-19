@@ -33,34 +33,32 @@ function AdminDashboard() {
   const [isActiveTab, setIsActiveTab] = useState("Overview");
   const cardContent = [
     {
-      description: "",
-      icon: "",
-      amount: "",
+      description: "Total jobs",
+      icon: "🧾",
+      amount: "1,847",
       background: "",
+      percent: "12%",
     },
-      {
-      description: "",
-      icon: "",
-      amount: "",
+    {
+      description: "Active Artisans",
+      icon: "👷",
+      amount: "342",
       background: "",
+      percent: "12%",
     },
-      {
-      description: "",
-      icon: "",
+    {
+      description: "Total Customers",
+      icon: "👤",
       amount: "",
       background: "",
+      percent: "12%",
     },
-      {
-      description: "",
-      icon: "",
-      amount: "",
+    {
+      description: "Disputes",
+      icon: "⚠️",
+      amount: "7",
       background: "",
-    },
-      {
-      description: "",
-      icon: "",
-      amount: "",
-      background: "",
+      percent: "12%",
     },
   ];
 
@@ -88,8 +86,23 @@ function AdminDashboard() {
 
         <section>
           {isActiveTab === "Overview" && (
-            <div>
-              <h3>home</h3>
+            <div className="flex flex-col gap-8">
+              <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
+                {cardContent.map((c) => (
+                  <div
+                    className="h-35 w-full rounded-xl border border-border bg-background p-3 transition-colors duration-300"
+                    key={c.description}
+                  >
+                    <Card
+                      desc={c.description}
+                      amount={c.amount}
+                      icon={c.icon}
+                      percent={c.percent}
+                      background={c.background}
+                    />
+                  </div>
+                ))}
+              </div>
             </div>
           )}
 
