@@ -4,7 +4,7 @@ import { User } from "../lib/types";
 
 interface AuthState {
   user: User | null;
- 
+
   isAuthenticated: boolean;
   isVerified: boolean;
   login: (user: User, isVerified?: boolean) => void;
@@ -12,6 +12,7 @@ interface AuthState {
   updateUser: (user: Partial<User>) => void;
   setIsVerified: (value: boolean) => void;
   isAdmin: () => boolean;
+  isSuperAdmin: () => boolean;
   isArtisan: () => boolean;
   isCustomer: () => boolean;
 }
@@ -20,7 +21,7 @@ const useAuthStore = create<AuthState>()(
   persist(
     (set, get) => ({
       user: null,
-    
+
       isAuthenticated: false,
       isVerified: false,
       login: (user, isVerified = false) =>
@@ -32,7 +33,7 @@ const useAuthStore = create<AuthState>()(
       logout: () =>
         set({
           user: null,
-         
+
           isAuthenticated: false,
           isVerified: false,
         }),
@@ -44,6 +45,7 @@ const useAuthStore = create<AuthState>()(
         set({
           isVerified: value,
         }),
+      isSuperAdmin: () => get().user?.role === "super_admin",
       isAdmin: () => get().user?.role === "admin",
       isArtisan: () => get().user?.role === "artisan",
       isCustomer: () => get().user?.role === "customer",

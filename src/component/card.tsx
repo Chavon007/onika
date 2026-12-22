@@ -12,9 +12,16 @@ interface CardProps {
 function Card({ text, icon, desc, amount, background, percent }: CardProps) {
   return (
     <div className="flex flex-col gap-3">
-      <div className="flex h-9 w-9 items-center justify-center rounded-full text-base">
-        <h4 style={{ backgroundColor: background }}>{icon}</h4>
-        <p style={{ backgroundColor: background }}>{percent}</p>
+      <div className="flex px-2 py-2 justify-between h-auto w-full items-center">
+        <h4
+          className="rounded-full flex items-center justify-center h-9 w-9 text-base"
+          style={{ backgroundColor: background }}
+        >
+          {icon}
+        </h4>
+        <p className="font-heading text-[20px] font-semibold leading-none text-text">
+          {percent}
+        </p>
       </div>
       <h3 className="font-heading text-[24px] font-bold leading-none text-text">
         {typeof amount === "number" ? amount.toLocaleString() : amount}

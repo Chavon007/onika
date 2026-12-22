@@ -3,12 +3,14 @@
 import useAuthStore from "@/store/authStore";
 import CustomerDashboard from "./CustomerDashboard";
 import ArtisanDashboard from "./ArtisanDashboard";
+import AdminDashboard from "./AdminDashboard";
 function Dashboard() {
-  const user = useAuthStore((state) => state.user);
+  const role = useAuthStore((state) => state.user?.role ?? "customer");
 
-  const role = user?.role ?? "customer";
+  if (role === "artisan") return <ArtisanDashboard />;
+  if (role === "admin" || role === "super_admin") return <AdminDashboard />;
 
-  return role === "artisan" ? <ArtisanDashboard /> : <CustomerDashboard />;
+  return <CustomerDashboard />;
 }
 
 export default Dashboard;

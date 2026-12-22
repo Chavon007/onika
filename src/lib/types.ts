@@ -2,7 +2,7 @@ import { signupFormDTO, loginFormDTO } from "@/schema/userSchema";
 import { artisanProfileDTO } from "@/schema/ArtisanProfileSchema";
 
 export type { signupFormDTO, loginFormDTO };
-export type UserRole = "customer" | "artisan" | "admin";
+export type UserRole = "customer" | "artisan" | "admin" | "super_admin";
 export type { artisanProfileDTO };
 
 export interface User {
@@ -16,6 +16,7 @@ export interface User {
   isVerified: boolean;
   createdAt: string;
 }
+
 
 export interface JobSummary {
   _id: string;
@@ -80,6 +81,17 @@ export interface jobDetails {
   priority?: "ASAP" | "Today" | "This week" | "Flexible";
   createdAt: string;
   faceVerification?: string;
+}
+
+export interface AdminJob {
+  _id: string;
+  customerId: { _id: string; fullName: string } | null;
+  artisanId: { _id: string; fullName: string } | null;
+  category?: string;
+  type?: "public" | "private";
+  status: jobDetails["status"];
+  price: number;
+  createdAt: string;
 }
 export interface ArtisanProfile {
   _id: string;

@@ -12,7 +12,7 @@ export const signUpSchema = z
   .object({
     fullName: z.string().min(1, "Full name is required"),
     email: z.string().email("Invalid email address"),
-    phoneNumber: z.string().min(10, "Phone number can't be less than 10"),
+    phoneNumber: z.string().min(11, "Phone number can't be less than 11").max(11),
     password: passwordSchema,
     confirmPassword: z.string(),
     state: z.string().min(1, "State is required"),
